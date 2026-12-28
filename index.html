@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Giữa kỳ — Thuật toán Ứng dụng (Bản chi tiết đầy đủ)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Thuật toán Ứng dụng</span>
+        <span class="brand-sub">Sổ tay ôn tập giữa kỳ • Chi tiết sát PDF nguồn</span>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Tìm khái niệm, giả mã, ví dụ, bài tập (VD: Kruskal, Prim, Max-Flow, Karatsuba, 11 hoạt động...)" autocomplete="off" />
+        <div class="search-meta">
+          <span id="searchCount"></span>
+          <button id="clearSearch" class="clear-btn" title="Xóa tìm kiếm">&times;</button>
+          <span class="kbd">/</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeBtn" class="icon-btn" title="Đổi giao diện Sáng/Tối">Tối</button>
+        <button onclick="window.print()" class="icon-btn" title="In hoặc lưu PDF">In / PDF</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="pill active" data-filter="all">Tất cả (8 phần)</button>
+      <button class="pill" data-filter="ch1">1. Độ phức tạp</button>
+      <button class="pill" data-filter="ch2">2. Tham lam</button>
+      <button class="pill" data-filter="ch3">3. Chia để trị</button>
+      <button class="pill" data-filter="ch4">4. Quy hoạch động</button>
+      <button class="pill" data-filter="ch5">5. Đồ thị & BFS/DFS</button>
+      <button class="pill" data-filter="ch6">6. Đường đi ngắn nhất</button>
+      <button class="pill" data-filter="ch7">7. MST & Max-Flow (Bổ sung)</button>
+      <button class="pill" data-filter="ch8">8. Giải Đề luyện tập</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR (Không checkbox, không thanh tiến độ để mở rộng không gian đọc) -->
+    <aside class="sidebar">
+      <div class="sidebar-label">Mục lục</div>
+      <ul class="toc-list" id="tocList">
+        <li class="toc-item active" data-target="ch1"><a href="#ch1">1. Nền tảng & Độ phức tạp</a></li>
+        <li class="toc-item" data-target="ch2"><a href="#ch2">2. Thuật toán tham lam</a></li>
+        <li class="toc-item" data-target="ch3"><a href="#ch3">3. Chia để trị</a></li>
+        <li class="toc-item" data-target="ch4"><a href="#ch4">4. Quy hoạch động</a></li>
+        <li class="toc-item" data-target="ch5"><a href="#ch5">5. Đồ thị & BFS/DFS</a></li>
+        <li class="toc-item" data-target="ch6"><a href="#ch6">6. Đường đi ngắn nhất</a></li>
+        <li class="toc-item" data-target="ch7"><a href="#ch7">7. MST & Max-Flow</a></li>
+        <li class="toc-item" data-target="ch8"><a href="#ch8">8. Giải Đề luyện tập</a></li>
+      </ul>
+
+      <div class="sidebar-note">
+        <div class="sidebar-label" style="margin-bottom:8px;">Yêu cầu chung khi thi</div>
+        <p>• Trình bày các bước suy luận, không chỉ ghi kết quả cuối cùng.<br>
+           • Khi mô phỏng thuật toán: ghi rõ thứ tự xét/chọn, trạng thái trung gian và điều kiện dừng.<br>
+           • Nếu có nhiều cách biểu diễn/nghiệm đúng, nêu rõ quy ước đã dùng.<br>
+           • BFS/DFS: xét đỉnh kề theo quy định đề. Dijkstra: chỉ cố định đỉnh có nhãn nhỏ nhất tạm thời.</p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content" id="mainContent">
+      <div class="empty-state" id="emptyState">
+        Không tìm thấy nội dung phù hợp với từ khóa. Hãy thử từ khóa ngắn hơn (ví dụ: <code>Kruskal</code>, <code>ba lô</code>, <code>LCS</code>, <code>Karatsuba</code>, <code>BFS</code>).
+      </div>
+
+      <!-- ==================== CHAPTER 1 ==================== -->
+      <section class="chapter" id="ch1" data-chapter="ch1">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">01</span>Kiến thức nền & Độ phức tạp thuật toán</h2>
+          <span class="time-badge">Phần 1–2 • Gợi ý: 30 phút</span>
+        </div>
+
+        <div class="card searchable" data-keywords="do phuc tap tiem can O Omega Theta toc do tang truong log n sqrt n n log n n^2">
+          <h3>1.1. Ký hiệu tiệm cận & Thứ tự tốc độ tăng trưởng</h3>
+          <p>Phân tích tiệm cận đánh giá hành vi thời gian hoặc bộ nhớ của thuật toán khi kích thước dữ liệu <strong>n → ∞</strong>, bỏ qua hằng số nhân và các hạng bậc thấp.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Ký hiệu</th><th>Tên gọi</th><th>Ý nghĩa trực giác</th><th>Ví dụ</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>O(g(n))</code></td><td>Cận trên (Big-O)</td><td>Tăng <strong>không nhanh hơn</strong> g(n) (chặn trên)</td><td><code>3n² + 5n = O(n²)</code></td></tr>
+                <tr><td><code>Ω(g(n))</code></td><td>Cận dưới (Big-Omega)</td><td>Tăng <strong>ít nhất nhanh bằng</strong> g(n) (chặn dưới)</td><td><code>3n² + 5n = Ω(n²)</code></td></tr>
+                <tr><td><code>Θ(g(n))</code></td><td>Cận chặt (Big-Theta)</td><td>Tăng <strong>cùng tốc độ</strong> với g(n) (vừa O vừa Ω)</td><td><code>n(n+1)/2 = Θ(n²)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="formula">1 &prec; log₂(n) &prec; √n &prec; n &prec; n·log₂(n) &prec; n² &prec; n³ &prec; 2ⁿ &prec; n!</div>
+          <div class="callout">
+            <strong>Vì sao bỏ qua hạng bậc thấp và hằng số?</strong> Khi <code>n → ∞</code>, tỉ số giữa hạng bậc thấp và hạng bậc cao nhất tiến về 0 (ví dụ <code>(n/2 + (log₂n)²) / (n²/2) → 0</code>). Do đó hạng bậc cao nhất quyết định hoàn toàn tốc độ tăng trưởng tiệm cận.
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="he thuc truy hoi master theorem dinh ly tho cay de quy phuong phap the merge sort">
+          <h3>1.2. Ba phương pháp phân tích hệ thức truy hồi</h3>
+          <p>Cho hệ thức chia để trị dạng <code>T(n) = a·T(n/b) + f(n)</code> với <code>a ≥ 1, b &gt; 1</code>:</p>
+          <ol>
+            <li><strong>Phương pháp thế (Substitution method):</strong> Đoán dạng <code>T(n)</code>, dùng quy nạp toán học để chứng minh. <em>Ưu:</em> linh hoạt. <em>Nhược:</em> cần đoán đúng dạng trước.</li>
+            <li><strong>Phương pháp cây đệ quy (Recursion tree):</strong> Vẽ cây khai triển đệ quy, tính tổng chi phí từng tầng rồi cộng tất cả các tầng. <em>Ưu:</em> trực quan, gợi ý dạng cho phương pháp thế.</li>
+            <li><strong>Định lý thợ (Master Theorem):</strong> Công thức đóng trực tiếp cho <code>T(n) = aT(n/b) + f(n)</code> bằng cách so sánh <code>f(n)</code> với <code>n<sup>log<sub>b</sub>a</sup></code>.</li>
+          </ol>
+          <h4>Ví dụ phương pháp cây đệ quy — Merge Sort: <code>T(n) = 2T(n/2) + cn</code></h4>
+          <ul>
+            <li>Tầng 0: 1 nút × <code>cn</code> = <code>cn</code>; Tầng 1: 2 nút × <code>cn/2</code> = <code>cn</code>; Tầng k: 2ᵏ nút × <code>cn/2ᵏ</code> = <code>cn</code>.</li>
+            <li>Tầng <code>log₂ n</code>: <code>n</code> lá × <code>Θ(1)</code> = <code>Θ(n)</code>. Tổng chi phí: <strong><code>Θ(n log n)</code></strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card searchable" data-keywords="truc quan do phuc tap cau 2 gia ma count vong lap for while log2 n">
+          <h3>1.3. Trực quan hóa: Phân tích giả mã biến <code>count</code> (Câu 2)</h3>
+          <div class="grid-2">
+            <pre>// Khối 1: Vòng lặp tam giác
+count ← 0
+for i ← 1 to n do
+  for j ← 1 to i do
+    count ← count + 1
+// Chính xác: 1+2+...+n = n(n+1)/2</pre>
+            <pre>// Khối 2: Nhân đôi biến đếm
+i ← 1
+while i ≤ n do
+  j ← 1
+  while j ≤ n do
+    count ← count + 1
+    j ← 2j
+  i ← 2i
+// Chính xác: (⌊log₂ n⌋ + 1)²</pre>
+          </div>
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">TƯƠNG TÁC</span> So sánh chi phí phép toán khi thay đổi n</div>
+            </div>
+            <div class="slider-row">
+              <label for="nSlider"><strong>Kích thước n = <span id="nVal">16</span></strong></label>
+              <input id="nSlider" type="range" min="2" max="128" value="16" style="flex:1; max-width:320px;" />
+              <span style="font-family:var(--font-mono); font-size:14.5px;">
+                Khối 1: <strong id="b1Val" style="color:var(--accent)">136</strong> |
+                Khối 2: <strong id="b2Val" style="color:var(--green)">25</strong> |
+                Tỉ lệ Khối 1/Tổng: <strong id="ratioVal">84.5%</strong>
+              </span>
+            </div>
+            <div class="svg-wrap">
+              <svg id="growthSvg" width="700" height="230" viewBox="0 0 700 230"></svg>
+            </div>
+            <div class="viz-log" id="growthLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 2 ==================== -->
+      <section class="chapter" id="ch2" data-chapter="ch2">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">02</span>Thuật toán tham lam (Greedy Algorithms)</h2>
+          <span class="time-badge">Phần 3 • Gợi ý: 20 phút</span>
+        </div>
+
+        <div class="card searchable" data-keywords="tham lam greedy choice property optimal substructure doi so hoan vi exchange argument">
+          <h3>2.1. Định nghĩa, Hai tính chất cốt lõi & Chứng minh Exchange Argument</h3>
+          <p><strong>Thuật toán tham lam</strong> xây dựng nghiệm bằng cách tại mỗi bước chọn <strong>tối ưu cục bộ ngay lúc này</strong>, không bao giờ xét lại.</p>
+          <div class="grid-2">
+            <div class="subbox">
+              <div class="subbox-title">1. Tính chất tham lam (Greedy-choice property)</div>
+              <p>Luôn tồn tại một nghiệm tối ưu toàn cục chứa lựa chọn tham lam đầu tiên. Chứng minh bằng <strong>đối số hoán vị (exchange argument)</strong>: lấy nghiệm tối ưu bất kỳ, thay phần tử nó chọn bằng phần tử tham lam chọn, chứng minh chất lượng không giảm.</p>
+              <p style="font-size:15px;"><strong>Ví dụ:</strong> <code>a₁=(1,4), a₂=(2,7), a₃=(5,9)</code>. Tham lam chọn <code>a₁</code>. Nghiệm tối ưu <code>A={a₂, a₃}</code> hoán vị <code>a₂ → a₁</code> được <code>A′={a₁, a₃}</code> vẫn tương thích (<code>f₁=4 ≤ s₃=5</code>) và <code>|A′|=|A|=2</code> ✓.</p>
+            </div>
+            <div class="subbox">
+              <div class="subbox-title">2. Tính tối ưu con (Optimal substructure)</div>
+              <p>Sau lựa chọn tham lam, bài toán con còn lại có cùng cấu trúc với bài toán gốc và nghiệm tối ưu của nó hoàn thiện nghiệm tối ưu toàn cục.</p>
+              <p style="font-size:15px;"><strong>Ví dụ:</strong> <code>a₁=(1,3), a₂=(2,5), a₃=(4,7), a₄=(6,9), a₅=(8,11)</code>. Chọn <code>a₁</code> → bài toán con <code>{a₃, a₄, a₅}</code> → ghép lại <code>{a₁, a₃, a₅}</code> (3 hoạt động) ✓.</p>
+            </div>
+          </div>
+
+          <h4>Quy trình 6 bước thiết kế & So sánh Tham lam vs Quy hoạch động</h4>
+          <ol>
+            <li>Mô hình hóa bài toán tối ưu hóa.</li>
+            <li>Đề xuất tiêu chí tham lam (hàm lựa chọn).</li>
+            <li>Chứng minh tính chất tham lam (exchange argument).</li>
+            <li>Chứng minh tính tối ưu con.</li>
+            <li>Cài đặt thuật toán (thường <code>O(n log n)</code>).</li>
+            <li>Kiểm tra trên ví dụ, tìm phản ví dụ nếu nghi ngờ.</li>
+          </ol>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiêu chí</th><th>Quy hoạch động (QHĐ)</th><th>Thuật toán Tham lam</th></tr></thead>
+              <tbody>
+                <tr><td>Số bài toán con giải</td><td>Giải <strong>mọi</strong> bài toán con</td><td>Giải <strong>một</strong> bài toán con mỗi bước</td></tr>
+                <tr><td>Lưu trữ bảng</td><td>Lưu bảng kết quả trung gian</td><td>Không lưu bảng — bộ nhớ <code>O(1)</code></td></tr>
+                <tr><td>Cách quyết định</td><td>Tổng hợp lựa chọn tối ưu sau</td><td>Quyết định ngay, không xét lại</td></tr>
+                <tr><td>Điều kiện đúng</td><td>Chắc chắn đúng nếu có tính tối ưu con</td><td>Đúng <strong>chỉ khi</strong> có tính chất tham lam</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="lap lich khoang 11 hoat dong a1 a4 a8 a11 mo phong bang">
+          <h3>2.2. Trực quan hóa & Bảng chạy 11 hoạt động — Lập lịch khoảng</h3>
+          <p>Độ phức tạp: <code>O(n log n)</code> (sắp xếp theo <code>f</code>) + <code>O(n)</code> (duyệt) = <strong><code>O(n log n)</code></strong>. Điều kiện cập nhật: <code>A ← A ∪ {aₘ}; k ← m</code> khi <code>sₘ ≥ fₖ</code>.</p>
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Biểu đồ Gantt 11 hoạt động (từ PDF Tham lam)</div>
+              <div class="viz-controls">
+                <button class="btn" id="intPrev">← Trước</button>
+                <span class="step-badge" id="intStep">1/11</span>
+                <button class="btn primary" id="intNext">Tiếp →</button>
+                <button class="btn" id="intEnd">Xem kết quả</button>
+                <button class="btn" id="intReset">Đặt lại</button>
+              </div>
+            </div>
+            <div class="svg-wrap">
+              <svg id="intervalSvg" width="720" height="330" viewBox="0 0 720 330"></svg>
+            </div>
+            <div class="viz-log" id="intLog"></div>
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="ba lo phan so CLRS Fig 16.2 FRACTIONAL-KNAPSACK HUFFMAN doi tien {1,3,4}">
+          <h3>2.3. Ba lô phân số (CLRS Fig 16.2), Giả mã & Mã Huffman (CLRS 16.3)</h3>
+          <p><strong>Ví dụ Ba lô phân số (<code>W = 50 kg</code>):</strong> Vật 1 (<code>w=10, v=60, r=6.0</code>), Vật 2 (<code>w=20, v=100, r=5.0</code>), Vật 3 (<code>w=30, v=120, r=4.0</code>). Lấy nguyên 1 + 2 và <code>20/30</code> vật 3 (<code>120×20/30 = 80</code>) → <strong>$240</strong>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Phương án (CLRS Fig 16.2)</th><th>Nội dung lựa chọn</th><th>Giá trị</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Ba lô phân số (tham lam)</strong></td><td>1 + 2 nguyên, 2/3 đồ vật 3 (như vàng bột)</td><td><strong>$240</strong> (Tối ưu)</td></tr>
+                <tr><td><strong>Ba lô 0-1 tối ưu (QHĐ)</strong></td><td>2 + 3 nguyên (bỏ đồ vật 1)</td><td><strong>$220</strong> (Tối ưu)</td></tr>
+                <tr><td><strong>Ba lô 0-1 tham lam (sai)</strong></td><td>1 + 2 nguyên (bỏ đồ vật 3)</td><td><strong>$160</strong> (Sai)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-2">
+            <pre>FRACTIONAL-KNAPSACK(v, w, W)
+1: Sắp xếp theo v_i / w_i giảm dần
+2: load ← 0; profit ← 0
+3: for i = 1 to n do
+4:   if load + w_i ≤ W then
+5:     load ← load + w_i; profit ← profit + v_i
+6:   else
+7:     r ← (W − load) / w_i
+8:     profit ← profit + r · v_i
+9:     break</pre>
+            <pre>HUFFMAN(C)
+1: n ← |C|
+2: Q ← C (min-heap theo tần suất f)
+3: for i = 1 to n − 1 do
+4:   tạo nút mới z
+5:   z.left ← x ← EXTRACT-MIN(Q)
+6:   z.right ← y ← EXTRACT-MIN(Q)
+7:   f(z) ← f(x) + f(y)
+8:   INSERT(Q, z)
+9: return EXTRACT-MIN(Q)</pre>
+          </div>
+
+          <h4>Mã Huffman — Ví dụ CLRS 16.3 (100.000 ký tự)</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ký tự</th><th>Tần suất</th><th>Mã cố định (3 bit)</th><th>Mã Huffman</th><th>Tổng bit Huffman</th></tr></thead>
+              <tbody>
+                <tr><td><code>a</code></td><td>45 000</td><td><code>000</code></td><td><code>0</code></td><td>45 000</td></tr>
+                <tr><td><code>b</code></td><td>13 000</td><td><code>001</code></td><td><code>101</code></td><td>39 000</td></tr>
+                <tr><td><code>c</code></td><td>12 000</td><td><code>010</code></td><td><code>100</code></td><td>36 000</td></tr>
+                <tr><td><code>d</code></td><td>16 000</td><td><code>011</code></td><td><code>111</code></td><td>48 000</td></tr>
+                <tr><td><code>e</code></td><td>9 000</td><td><code>100</code></td><td><code>1101</code></td><td>36 000</td></tr>
+                <tr><td><code>f</code></td><td>5 000</td><td><code>101</code></td><td><code>1100</code></td><td>20 000</td></tr>
+                <tr><td><strong>Tổng</strong></td><td><strong>100 000</strong></td><td><strong>300 000 bit</strong></td><td>Tiết kiệm ≈ <strong>25%</strong></td><td><strong>224 000 bit</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn">
+            <strong>Phản ví dụ Đổi tiền xu {1, 3, 4}, số tiền n = 6:</strong> Tham lam chọn đồng lớn nhất trước ra <code>4 + 1 + 1</code> (3 đồng xu) — <strong>không tối ưu</strong> vì nghiệm tối ưu là <code>3 + 3</code> (2 đồng xu).
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 3 ==================== -->
+      <section class="chapter" id="ch3" data-chapter="ch3">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">03</span>Chia để trị (Divide and Conquer)</h2>
+          <span class="time-badge">Phần 4 • Gợi ý: 20 phút</span>
+        </div>
+
+        <div class="card searchable" data-keywords="chia de tri karatsuba dem nghich the cap diem gan nhat luy thua nhanh">
+          <h3>3.1. Khuôn khổ 3 bước, Ví dụ mở đầu & Mở rộng (PDF Chia để trị)</h3>
+          <ul>
+            <li><strong>Tìm phần tử lớn nhất:</strong> <code>T(n) = 2T(n/2) + Θ(1) = Θ(n)</code> (dễ song song hóa).</li>
+            <li><strong>Lũy thừa nhanh <code>xⁿ</code>:</strong> <code>xⁿ = (xⁿ/²)²</code> (n chẵn), <code>x·(x<sup>(n-1)/2</sup>)²</code> (n lẻ). VD <code>x¹³ = x·(x⁶)²</code> ⇒ <code>T(n) = Θ(log n)</code>.</li>
+            <li><strong>Đếm nghịch thế:</strong> Đếm trái, phải, và đếm chéo khi trộn ⇒ <code>T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</code>.</li>
+            <li><strong>Nhân Karatsuba:</strong> <code>x = a·10ᵐ + b, y = c·10ᵐ + d</code>; dùng 3 phép nhân con (<code>ac, bd, (a+b)(c+d)</code>) vì <code>ad+bc = (a+b)(c+d)−ac−bd</code>. VD <code>12·34</code>: <code>ac=3, bd=8, (a+b)(c+d)=21 ⇒ ad+bc=10 ⇒ 408</code>. Truy hồi: <code>T(n) = 3T(n/2) + Θ(n) = Θ(n<sup>log₂3</sup>) ≈ Θ(n<sup>1.585</sup>)</code>.</li>
+            <li><strong>Cặp điểm gần nhất:</strong> Chia theo hoành độ, tìm min từng nửa, kiểm tra dải hẹp quanh đường chia ⇒ <code>T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card searchable" data-keywords="merge sort quick sort gia ma partition so sanh bo nho phu">
+          <h3>3.2. Giả mã MERGE-SORT, MERGE, PARTITION & So sánh</h3>
+          <div class="grid-2">
+            <pre>MERGE-SORT(A, p, r)
+if p &lt; r then
+  q ← ⌊(p + r) / 2⌋
+  MERGE-SORT(A, p, q)
+  MERGE-SORT(A, q + 1, r)
+  MERGE(A, p, q, r)
+end if</pre>
+            <pre>PARTITION(A, p, r)
+x ← A[r]          // chốt (pivot)
+i ← p − 1
+for j = p to r − 1 do
+  if A[j] ≤ x then
+    i ← i + 1; swap(A[i], A[j])
+  end if
+end for</pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiêu chí</th><th>Merge Sort</th><th>Quick Sort</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Divide</strong></td><td><code>Θ(1)</code>, chia đều</td><td><code>Θ(n)</code>, chia tùy chốt</td></tr>
+                <tr><td><strong>Combine</strong></td><td><code>Θ(n)</code> (bước trộn)</td><td>Không cần</td></tr>
+                <tr><td><strong>Thời gian</strong></td><td><code>Θ(n log n)</code> mọi trường hợp (ổn định)</td><td>TB <code>O(n log n)</code>; xấu nhất <code>Θ(n²)</code></td></tr>
+                <tr><td><strong>Bộ nhớ phụ</strong></td><td><code>O(n)</code> phụ (gồm stack)</td><td><em>in-place</em>; stack kỳ vọng <code>O(log n)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="merge sort 38 27 43 3 9 82 10 quick sort 5 2 8 1 3">
+          <h3>3.3. Trực quan hóa: Merge Sort & Quick Sort Partition (Câu 3)</h3>
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Merge Sort trên [38, 27, 43, 3, 9, 82, 10]</div>
+              <div class="viz-controls">
+                <button class="btn" id="msPrev">← Trước</button>
+                <span class="step-badge" id="msStep">0/6</span>
+                <button class="btn primary" id="msNext">Tiếp →</button>
+                <button class="btn" id="msReset">Đặt lại</button>
+              </div>
+            </div>
+            <div id="msDisplay" style="min-height:95px; display:flex; align-items:center; justify-content:center;"></div>
+            <div class="viz-log" id="msLog"></div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Quick Sort Partition trên [5, 2, 8, 1, 3] (chốt 5)</div>
+              <div class="viz-controls">
+                <button class="btn" id="qsPrev">← Trước</button>
+                <span class="step-badge" id="qsStep">0/5</span>
+                <button class="btn primary" id="qsNext">Tiếp →</button>
+                <button class="btn" id="qsReset">Đặt lại</button>
+              </div>
+            </div>
+            <div id="qsDisplay" style="padding:12px 0;"></div>
+            <div class="viz-log" id="qsLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 4 ==================== -->
+      <section class="chapter" id="ch4" data-chapter="ch4">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">04</span>Quy hoạch động (Dynamic Programming)</h2>
+          <span class="time-badge">Phần 5 • Gợi ý: 25 phút</span>
+        </div>
+
+        <div class="card searchable" data-keywords="quy hoach dong ba lo 0-1 LCS-LENGTH doi tien loi thuong gap">
+          <h3>4.1. Định nghĩa, Giả mã chuẩn, Bảng Đổi tiền & 6 lỗi thường gặp</h3>
+          <p><strong>Quy hoạch động</strong> chia bài toán thành bài toán con, lưu kết quả rồi tái sử dụng. Hai dấu hiệu: <strong>(1) Tính tối ưu con</strong> và <strong>(2) Bài toán con chồng lấp</strong>. Hai cách cài đặt: <em>Memoization</em> và <em>Tabulation</em>.</p>
+          <div class="grid-2">
+            <pre>ZERO-ONE-KNAPSACK(w, v, n, W)
+dp[0][c] ← 0 với mọi 0 ≤ c ≤ W
+for i = 1 to n do
+  for c = 0 to W do
+    dp[i][c] ← dp[i − 1][c]
+    if w[i] ≤ c then
+      dp[i][c] ← max(dp[i][c],
+                 dp[i−1][c−w[i]] + v[i])
+return dp[n][W]</pre>
+            <pre>ZERO-ONE-KNAPSACK-1D(w, v, n, W)
+dp[0..W] ← 0
+for i = 1 to n do
+  for c = W downto w[i] do // GIẢM DẦN!
+    dp[c] ← max(dp[c],
+                dp[c − w[i]] + v[i])
+return dp[W]</pre>
+          </div>
+          <pre>LCS-LENGTH(X, Y)
+m ← |X|, n ← |Y|;  Khởi tạo dp[i][0] ← 0, dp[0][j] ← 0
+for i = 1 to m do
+  for j = 1 to n do
+    if X[i] = Y[j] then dp[i][j] ← dp[i − 1][j − 1] + 1
+    else dp[i][j] ← max(dp[i − 1][j], dp[i][j − 1])</pre>
+
+          <h4>Ví dụ bảng Đổi tiền: <code>D = {1, 3, 4}</code>, tính <code>dp[x]</code> cho <code>x = 0..6</code></h4>
+          <div class="table-wrap">
+            <table class="dp-table">
+              <thead><tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+              <tbody>
+                <tr><td><strong>dp[x]</strong></td><td>0</td><td>1</td><td>2</td><td>1</td><td>1</td><td>2</td><td class="dp-path">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout danger">
+            <strong>6 lỗi thường gặp:</strong> Đặt trạng thái mơ hồ • Thiếu điều kiện cơ sở • Sai thứ tự tính • Nhầm biến tối ưu (min/max) • <strong>Tối ưu bộ nhớ sai chiều</strong> (Ba lô 0-1 đi tăng dần sẽ dùng lại vật) • Quên phân tích độ phức tạp.
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="ba lo 0-1 W=5 W=6 LCS ABCBDAB BDCABA bai tap tren lop">
+          <h3>4.2. Trực quan hóa: Ba lô 0-1 & LCS + Đáp án 4 bài tập trên lớp</h3>
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Ba lô 0-1 (W=5, vật (2,3), (3,4), (4,5))</div>
+              <div class="viz-controls">
+                <button class="btn" id="kpPrev">← Trước</button>
+                <span class="step-badge" id="kpStep">0/19</span>
+                <button class="btn primary" id="kpNext">Tiếp →</button>
+                <button class="btn" id="kpEnd">Kết quả</button>
+                <button class="btn" id="kpReset">Đặt lại</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="kpTableWrap"></div>
+            <div class="viz-log" id="kpLog"></div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Ma trận LCS (ABCBDAB vs BDCABA → BCBA)</div>
+              <div class="viz-controls">
+                <button class="btn" id="lcsPrev">← Trước</button>
+                <span class="step-badge" id="lcsStep">0/8</span>
+                <button class="btn primary" id="lcsNext">Tiếp →</button>
+                <button class="btn" id="lcsReset">Đặt lại</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="lcsTableWrap"></div>
+            <div class="viz-log" id="lcsLog"></div>
+          </div>
+
+          <h4>4 Bài tập trên lớp (từ PDF Quy hoạch động)</h4>
+          <ol>
+            <li><strong>Đổi tiền <code>D = {1, 4, 5}, x = 0..8</code>:</strong> <code>dp = [0, 1, 2, 3, 1, 1, 2, 3, 2]</code> → Tối ưu cho <code>x = 8</code> là <strong>2 đồng (4 + 4)</strong>.</li>
+            <li><strong>Ba lô 0-1 <code>W = 6</code>, vật <code>{(2,4), (3,5), (4,7)}</code>:</strong> <code>dp[1][2..6]=4</code>; <code>dp[2][5..6]=9</code>; <code>dp[3][6] = max(9, 4+7) = 11</code>.</li>
+            <li><strong>LCS <code>X = ABAZDC</code> và <code>Y = BACBAD</code>:</strong> Độ dài LCS = <strong>4</strong> (dãy <code>ABAD</code>).</li>
+            <li><strong>Đếm đường đi lưới (1,1 → m,n, xuống/phải):</strong> Cơ sở <code>dp[1][j] = dp[i][1] = 1</code>; truy hồi <code>dp[i][j] = dp[i−1][j] + dp[i][j−1]</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 5 ==================== -->
+      <section class="chapter" id="ch5" data-chapter="ch5">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">05</span>Đồ thị & Thuật toán duyệt BFS / DFS</h2>
+          <span class="time-badge">Phần 6 • Gợi ý: 25 phút</span>
+        </div>
+
+        <div class="card searchable" data-keywords="BFS DFS queue stack parent truy vet do thi hai phia">
+          <h3>5.1. Giả mã BFS, Truy vết, Kiểm tra đồ thị hai phía & So sánh</h3>
+          <pre>BFS(G, s)
+Khởi tạo visited[v] ← false, dist[v] ← ∞, parent[v] ← NIL với mọi v ∈ V
+visited[s] ← true, dist[s] ← 0, parent[s] ← NIL;  Đưa s vào hàng đợi Q
+while Q không rỗng do
+  Lấy u khỏi đầu hàng đợi Q
+  for mỗi đỉnh v kề với u do
+    if visited[v] = false then
+      visited[v] ← true;  dist[v] ← dist[u] + 1;  parent[v] ← u;  Đưa v vào cuối Q</pre>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiêu chí</th><th>BFS</th><th>DFS</th></tr></thead>
+              <tbody>
+                <tr><td>Cấu trúc dữ liệu</td><td>Queue</td><td>Stack / đệ quy</td></tr>
+                <tr><td>Chiến lược</td><td>Theo lớp khoảng cách</td><td>Đi sâu rồi quay lui</td></tr>
+                <tr><td>Đường đi ngắn nhất không trọng số</td><td><strong>Có</strong></td><td>Không đảm bảo</td></tr>
+                <tr><td>Phát hiện chu trình / Liên thông</td><td>Có thể / Có</td><td>Rất tự nhiên / Có</td></tr>
+                <tr><td>Độ phức tạp</td><td><code>O(|V| + |E|)</code></td><td><code>O(|V| + |E|)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Kiểm tra đồ thị hai phía bằng BFS:</strong> Tô hai màu xen kẽ theo lớp; nếu gặp cạnh <code>(u, v)</code> mà <code>v</code> đã cùng màu với <code>u</code> thì không phải đồ thị hai phía. <strong>Lỗi thường gặp:</strong> đánh dấu <code>visited</code> quá muộn khi lấy khỏi queue; quên khởi tạo <code>dist</code>; dùng BFS cho đồ thị có trọng số khác nhau.</p>
+        </div>
+
+        <div class="card searchable" data-keywords="BFS mo phong A B C D E F bai toan khoi dong 1 2 3 4 5 6">
+          <h3>5.2. Trực quan hóa: BFS (A→F) & Bài toán khởi động (1→6)</h3>
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> BFS từ nguồn A (A→B, A→C, B→D, C→E, D→F, E→F)</div>
+              <div class="viz-controls">
+                <button class="btn" id="bfsPrev">← Trước</button>
+                <span class="step-badge" id="bfsStep">0/6</span>
+                <button class="btn primary" id="bfsNext">Tiếp →</button>
+                <button class="btn" id="bfsReset">Đặt lại</button>
+              </div>
+            </div>
+            <div class="svg-wrap">
+              <svg id="bfsSvg" width="660" height="220" viewBox="0 0 660 220"></svg>
+            </div>
+            <div class="viz-log" id="bfsLog"></div>
+          </div>
+          <p style="margin-top:12px;"><strong>Bài toán khởi động trên lớp</strong> (<code>V={1..6}, E={12,13,24,35,45,56}</code>, nguồn 1): Thứ tự lấy ra <code>1, 2, 3, 4, 5, 6</code>; <code>dist = [0, 1, 1, 2, 2, 3]</code>; đường đi ngắn nhất 1→6: <strong>1 → 3 → 5 → 6</strong> (3 cạnh).</p>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 6 ==================== -->
+      <section class="chapter" id="ch6" data-chapter="ch6">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">06</span>Thuật toán Đường đi ngắn nhất</h2>
+          <span class="time-badge">Phần 7 • Gợi ý: 30 phút</span>
+        </div>
+
+        <div class="card searchable" data-keywords="dijkstra bellman ford floyd warshall bfs noi long canh am chu trinh am">
+          <h3>6.1. Quy tắc chọn thuật toán & Bellman–Ford / Floyd–Warshall</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Thuật toán</th><th>Loại bài toán</th><th>Cạnh âm</th><th>Ghi nhớ chính</th></tr></thead>
+              <tbody>
+                <tr><td><strong>BFS</strong></td><td>Một nguồn, không trọng số</td><td>Không dùng</td><td><code>O(|V| + |E|)</code>; sai nếu trọng số không đồng nhất</td></tr>
+                <tr><td><strong>Dijkstra</strong></td><td>Một nguồn</td><td><strong>KHÔNG</strong> (<code>w ≥ 0</code>)</td><td>Chỉ cố định đỉnh có nhãn nhỏ nhất tạm thời</td></tr>
+                <tr><td><strong>Bellman–Ford</strong></td><td>Một nguồn</td><td><strong>CÓ</strong> (báo chu trình âm)</td><td>Lặp nới lỏng tất cả cạnh <code>|V| − 1</code> lần; lưu danh sách cạnh</td></tr>
+                <tr><td><strong>Floyd–Warshall</strong></td><td>Mọi cặp đỉnh</td><td><strong>CÓ</strong> (không chu trình âm)</td><td>Ma trận <code>n × n</code> cho đồ thị nhỏ; tránh cộng tràn <code>∞</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="dijkstra bang mo phong A C B D E F de luyen tap">
+          <h3>6.2. Trực quan hóa: Bảng chạy Dijkstra (6 đỉnh & 5 đỉnh)</h3>
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Dijkstra 6 đỉnh (từ PDF Đường đi ngắn nhất)</div>
+              <div class="viz-controls">
+                <button class="btn" id="dijPrev">← Trước</button>
+                <span class="step-badge" id="dijStep">0/6</span>
+                <button class="btn primary" id="dijNext">Tiếp →</button>
+                <button class="btn" id="dijReset">Đặt lại</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="dijTableWrap"></div>
+            <div class="viz-log" id="dijLog"></div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-header">
+              <div class="viz-title"><span class="viz-tag">MÔ PHỎNG</span> Dijkstra 5 đỉnh A→E (Câu 7 Đề luyện tập)</div>
+              <div class="viz-controls">
+                <button class="btn" id="dij2Prev">← Trước</button>
+                <span class="step-badge" id="dij2Step">0/5</span>
+                <button class="btn primary" id="dij2Next">Tiếp →</button>
+                <button class="btn" id="dij2Reset">Đặt lại</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="dij2TableWrap"></div>
+            <div class="viz-log" id="dij2Log"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 7 (BỔ SUNG TỪ PDF MST & MAX-FLOW) ==================== -->
+      <section class="chapter" id="ch7" data-chapter="ch7">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">07</span>Cây khung nhỏ nhất (MST) & Luồng cực đại (Max-Flow)</h2>
+          <span class="time-badge">Chuyên đề mở rộng trong PDF</span>
+        </div>
+
+        <div class="card searchable" data-keywords="kruskal prim MST dinh ly lat cat union find DSU">
+          <h3>7.1. Cây khung nhỏ nhất: Định lý lát cắt, Kruskal & Prim</h3>
+          <p><strong>Định lý lát cắt:</strong> Nếu tập cạnh <code>A</code> nằm trong một MST và lát cắt không bị cạnh nào trong <code>A</code> băng qua, thì cạnh nhẹ nhất băng qua lát cắt đó là <em>an toàn</em> để thêm vào <code>A</code>.</p>
+          <div class="grid-2">
+            <div class="subbox">
+              <div class="subbox-title">Kruskal (DSU / Union–Find)</div>
+              <p>Sắp xếp cạnh theo trọng số không giảm; duyệt từng cạnh, nếu <code>Find(u) ≠ Find(v)</code> thì thêm vào <code>T</code> và <code>Union(u, v)</code>. Thời gian <code>O(m log m)</code>, bộ nhớ phụ <code>O(n)</code>. Ví dụ 1 (<code>AB(1), BC(2), AC(3), BD(4), CD(5), CE(6), DE(7)</code>): MST <code>{AB, BC, BD, CE}</code>, tổng <strong>13</strong>.</p>
+            </div>
+            <div class="subbox">
+              <div class="subbox-title">Prim (Mở rộng 1 cây)</div>
+              <p>Bắt đầu từ 1 đỉnh, mỗi bước thêm cạnh nhẹ nhất nối cây hiện tại với đỉnh chưa thuộc cây. Ví dụ 1 từ <code>A</code>: <code>AB(1)</code> → <code>BC(2)</code> → <code>BD(4)</code>... Lỗi thường gặp: nhầm MST với cây đường đi ngắn nhất hoặc quên kiểm tra liên thông.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card searchable" data-keywords="max flow lat cat s-t mang du canh nguoc min-cut">
+          <h3>7.2. Luồng cực đại (Max-Flow), Mạng dư & Min-Cut</h3>
+          <p><strong>Lát cắt s-t:</strong> Phân hoạch <code>(S, T)</code> của <code>V</code> sao cho <code>s ∈ S, t ∈ T</code>. <strong>Checklist mạng dư</strong> với cạnh gốc <code>(u, v)</code>:</p>
+          <ol>
+            <li>Tính dung lượng dư thuận <code>c(u, v) − f(u, v)</code>; nếu &gt; 0 thêm cạnh <code>u → v</code>.</li>
+            <li>Tính dung lượng dư ngược <code>f(u, v)</code>; nếu &gt; 0 thêm cạnh <code>v → u</code> (để “rút bớt” luồng khi cần).</li>
+          </ol>
+          <p><strong>Ví dụ PDF:</strong> Đường tăng luồng <code>s → a → b → t</code> có <code>Δ = min{1, 1, 1} = 1</code>, luồng tăng từ 4 lên 5; tại min-cut <code>S={s}, T={a,b,t}</code>, <code>c(S,T) = 3 + 2 = 5</code>.</p>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 8 ==================== -->
+      <section class="chapter" id="ch8" data-chapter="ch8">
+        <div class="chapter-head">
+          <h2 class="chapter-title"><span class="chapter-num">08</span>Giải chi tiết Đề luyện tập tổng hợp</h2>
+          <span class="time-badge">Tự kiểm tra</span>
+        </div>
+
+        <details open class="searchable" data-keywords="cau 1 dap an">
+          <summary>Câu 1 (10 điểm) — 5 câu hỏi ngắn nền tảng</summary>
+          <div class="details-body">
+            <ol>
+              <li><strong>Thứ tự tăng dần khi n → ∞:</strong> <code>log n &prec; √n &prec; n &prec; n log n &prec; n²</code>.</li>
+              <li><strong>Truy hồi T(n) = 2T(⌊n/2⌋) + n:</strong> <code>Θ(n log n)</code>; giải bằng Định lý Master (TH 2), Cây đệ quy hoặc Phương pháp thế.</li>
+              <li><strong>Đổi tiền {1, 3, 4}, số tiền 6:</strong> Tham lam cho <code>4 + 1 + 1</code> (3 đồng). <strong>Không tối ưu</strong> vì tối ưu là <code>3 + 3</code> (2 đồng).</li>
+              <li><strong>Hai dấu hiệu QHĐ:</strong> (1) Tính tối ưu con và (2) Bài toán con chồng lấp.</li>
+              <li><strong>Điều kiện Dijkstra:</strong> Mọi trọng số <code>w ≥ 0</code>. Cạnh âm làm sai vì sau khi đỉnh đã cố định nhãn nhỏ nhất tạm thời, đường đi qua cạnh âm sau đó vẫn có thể giảm khoảng cách tới đỉnh đó.</li>
+            </ol>
+          </div>
+        </details>
+
+        <details open class="searchable" data-keywords="cau 2 dap an">
+          <summary>Câu 2 (15 điểm) — Phân tích giả mã biến count</summary>
+          <div class="details-body">
+            <ol>
+              <li><strong>Khối lệnh 1:</strong> <code>n(n+1)/2</code>. <strong>Khối lệnh 2:</strong> <code>(⌊log₂ n⌋ + 1)²</code>.</li>
+              <li><strong>Độ phức tạp:</strong> <code>Θ(n²)</code>.</li>
+              <li><strong>Vì sao bỏ hạng bậc thấp:</strong> Khi <code>n → ∞</code>, <code>n/2</code> và <code>(log₂ n)²</code> tăng chậm hơn rất nhiều so với <code>n²/2</code>.</li>
+            </ol>
+          </div>
+        </details>
+
+        <details open class="searchable" data-keywords="cau 3 merge sort quick sort">
+          <summary>Câu 3 (15 điểm) — Merge Sort & Quick Sort</summary>
+          <div class="details-body">
+            <ol>
+              <li><strong>Merge Sort:</strong> <code>T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</code>. Bộ nhớ phụ: <code>O(n)</code> (gồm stack đệ quy).</li>
+              <li><strong><code>[38, 27, 43, 3, 9, 82, 10]</code>:</strong> Chia đầu tiên (3+4): <code>[38, 27, 43]</code> và <code>[3, 9, 82, 10]</code>. Kết quả cuối: <code>[3, 9, 10, 27, 38, 43, 82]</code>.</li>
+              <li><strong>Quick Sort <code>[5, 2, 8, 1, 3]</code> (chốt 5):</strong> Phân hoạch <code>[2, 1, 3, 5, 8]</code> (hoặc <code>[3, 2, 1, 5, 8]</code> Lomuto). Xấu nhất <code>Θ(n²)</code> khi chốt luôn là phần tử nhỏ nhất hoặc lớn nhất.</li>
+            </ol>
+          </div>
+        </details>
+
+        <details open class="searchable" data-keywords="cau 7 dijkstra B->A -6 chu trinh am bellman ford floyd warshall">
+          <summary>Câu 7 (15 điểm) — Đường đi ngắn nhất & Cạnh âm B → A (−6)</summary>
+          <div class="details-body">
+            <ol>
+              <li><strong>Vì sao không dùng BFS:</strong> Trọng số cung không đồng nhất; BFS chỉ tối ưu theo số cạnh.</li>
+              <li><strong>Đường đi ngắn nhất A → E:</strong> <code>A → C → B → D → E</code>, tổng chi phí <code>2 + 1 + 5 + 2 = 10</code>.</li>
+              <li><strong>Nếu thêm cung <code>B → A</code> trọng số −6:</strong> Dijkstra <strong>không</strong> còn an toàn (có cạnh âm, tạo chu trình âm <code>A → C → B → A</code> tổng <code>−3</code>); dùng <strong>Bellman–Ford</strong> để phát hiện; nếu không có chu trình âm và cần mọi cặp đỉnh dùng <strong>Floyd–Warshall</strong>.</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
